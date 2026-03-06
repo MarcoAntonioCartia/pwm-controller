@@ -105,12 +105,12 @@ vvp sim
 
 ## Status
 
-- [ ] PWM core (counter + comparator)
-- [ ] Button debouncer + duty cycle controller
-- [ ] Top-level + constraints + TCL build script
-- [ ] ILA verification guide
-- [ ] Oscilloscope verification guide
-- [ ] Pico ADC verification guide
+- [x] PWM core (counter + comparator)
+- [x] Button debouncer + duty cycle controller
+- [x] Top-level + constraints + TCL build script
+- [x] ILA verification guide
+- [x] Oscilloscope verification guide
+- [x] Pico ADC verification guide
 
 ---
 

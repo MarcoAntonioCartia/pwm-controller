@@ -62,6 +62,7 @@ module pwm_gen_tb;
     reg                      rst_n;
     reg  [COUNTER_BITS-1:0]  duty;
     wire                     pwm_out;
+    wire [COUNTER_BITS-1:0]  dbg_counter;  // exposed for waveform visibility
 
     // -------------------------------------------------------------------------
     // DUT instantiation
@@ -69,10 +70,11 @@ module pwm_gen_tb;
     pwm_gen #(
         .COUNTER_BITS(COUNTER_BITS)
     ) dut (
-        .clk     (clk),
-        .rst_n   (rst_n),
-        .duty    (duty),
-        .pwm_out (pwm_out)
+        .clk         (clk),
+        .rst_n       (rst_n),
+        .duty        (duty),
+        .pwm_out     (pwm_out),
+        .dbg_counter (dbg_counter)
     );
 
     // -------------------------------------------------------------------------

@@ -87,10 +87,15 @@
 //                  both resolution and switching frequency. Default = 8.
 //
 // Ports:
-//   clk     : System clock, 100 MHz on Arty A7.
-//   rst_n   : Active-low synchronous reset. Holds counter and output at 0.
-//   duty    : Duty cycle setpoint. 0 = always off. 255 = 255/256 (~100%) on.
-//   pwm_out : PWM output, registered. Connect to LED pin or Pmod.
+//   clk         : System clock, 100 MHz on Arty A7.
+//   rst_n       : Active-low synchronous reset. Holds counter and output at 0.
+//   duty        : Duty cycle setpoint. 0 = always off. 255 = 255/256 (~100%) on.
+//   pwm_out     : PWM output, registered. Connect to LED pin or Pmod.
+//   dbg_counter : Counter value exposed for ILA probing in pwm_top.v. The
+//                 counter is internal to this module, so we bring it out as a
+//                 dedicated debug output rather than marking it with mark_debug
+//                 here. This keeps ILA setup centralized in pwm_top.v, which
+//                 is the natural place for board-level debug decisions.
 //
 // Dependencies: none
 // =============================================================================
@@ -101,17 +106,21 @@ module pwm_gen #(
     parameter COUNTER_BITS = 8   // 8 bits -> 256 steps, ~390 kHz at 100 MHz
 ) (
     input  wire                    clk,
-    input  wire                    rst_n,   // active-low synchronous reset
-    input  wire [COUNTER_BITS-1:0] duty,    // duty cycle setpoint (0 to 2^N-1)
-    output reg                     pwm_out  // PWM output (registered, glitch-free)
+    input  wire                    rst_n,       // active-low synchronous reset
+    input  wire [COUNTER_BITS-1:0] duty,        // duty cycle setpoint (0 to 2^N-1)
+    output reg                     pwm_out,     // PWM output (registered, glitch-free)
+    output wire [COUNTER_BITS-1:0] dbg_counter  // counter value for ILA debug
 );
 
     // -------------------------------------------------------------------------
     // Internal counter -- free-running, wraps by natural unsigned overflow.
     // An 8-bit counter increments from 0 to 255 then rolls back to 0 in the
     // same way a car odometer rolls over. No explicit wrap-around logic needed.
+    // dbg_counter is a wire that simply aliases counter so pwm_top.v can attach
+    // mark_debug to it without needing to know the internal register name.
     // -------------------------------------------------------------------------
     reg [COUNTER_BITS-1:0] counter;
+    assign dbg_counter = counter;
 
     // -------------------------------------------------------------------------
     // Always block 1: Counter.
